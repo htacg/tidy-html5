@@ -247,33 +247,39 @@ int TY_(tmbsnprintf)(tmbstr buffer, size_t count, ctmbstr format, ...)
     return retval;
 }
 
-void TY_(strrep)(tmbstr buffer, ctmbstr str, ctmbstr rep)
+void TY_(strrep)(tmbstr buffer, uint bufsize, ctmbstr str, ctmbstr rep)
 {
-    char *p = strstr(buffer, str);
-    do
+    size_t str_len, rep_len;
+    tmbstr p;
+
+    if (buffer == NULL || bufsize == 0 || str == NULL || *str == '\0' || rep == NULL)
+        return;
+
+    str_len = strlen(str);
+    rep_len = strlen(rep);
+    p = buffer;
+    while ((p = strstr(p, str)) != NULL)
     {
-        if(p)
+        size_t prefix_len = (size_t)(p - buffer);
+        size_t suffix_len = strlen(p + str_len);
+
+        if (prefix_len >= bufsize)
+            return;
+
+        if (rep_len > str_len && prefix_len + rep_len + suffix_len >= bufsize)
         {
-            char buf[1024];
-            memset(buf,'\0',strlen(buf));
-
-            if(buffer == p)
-            {
-                strcpy(buf,rep);
-                strcat(buf,p+strlen(str));
-            }
-            else
-            {
-                strncpy(buf,buffer,strlen(buffer) - strlen(p));
-                strcat(buf,rep);
-                strcat(buf,p+strlen(str));
-            }
-
-            memset(buffer,'\0',strlen(buffer));
-            strcpy(buffer,buf);
+            size_t fit = (size_t)bufsize - 1 - prefix_len;
+            if (fit > rep_len)
+                fit = rep_len;
+            memcpy(p, rep, fit);
+            buffer[prefix_len + fit] = '\0';
+            return;
         }
 
-    } while(p && (p = strstr(buffer, str)));
+        memmove(p + rep_len, p + str_len, suffix_len + 1);
+        memcpy(p, rep, rep_len);
+        p += rep_len;
+    }
 }
 
 

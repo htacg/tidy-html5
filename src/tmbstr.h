@@ -79,7 +79,7 @@ __attribute__((format(printf, 3, 4)))
 #endif
 ;
 
-TY_PRIVATE void TY_(strrep)(tmbstr buffer, ctmbstr str, ctmbstr rep);
+TY_PRIVATE void TY_(strrep)(tmbstr buffer, uint bufsize, ctmbstr str, ctmbstr rep);
 
 
 #ifdef __cplusplus
